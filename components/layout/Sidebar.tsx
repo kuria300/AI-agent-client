@@ -171,76 +171,97 @@ const Sidebar = () => {
   ]
 
   return (
-    <aside
-      className={`fixed left-0 top-0 z-40 bg-surface h-screen transition-all duration-300 border-r border-border flex flex-col ${isOpen ? "w-80" : "w-20"}
-        max-sm:w-0 max-sm:overflow-hidden
-      `}
-    >
-      <button onClick={toggleStateSideBar} className="absolute -right-6 cursor-pointer top-24 bg-white text-gray-900 rounded-full border border-gray-300 p-1 z-50 shadow-md">
-        {isOpen ? <X size={16} /> : <Menu size={16} />}
+    <>
+      {/* Mobile-only trigger — stays visible even when the drawer is closed,
+          since the sidebar's own toggle button below moves off-screen with it */}
+      <button
+        onClick={toggleStateSideBar}
+        className="hidden max-sm:flex fixed top-3 left-3 z-50 bg-surface border border-border text-white rounded-lg p-2 shadow-md cursor-pointer"
+      >
+        <Menu size={18} />
       </button>
 
-      <div className="p-4 border-b border-border">
-        {isOpen ? (
-          <button 
-          onClick={()=> handleCreateNewChat()}
-          className="
-            w-full bg-red-primary hover:bg-red-primary/60 transition-colors duration-150 rounded-xl py-2 text-white font-semibold text-[12px] tracking-[0.06em]
-            flex items-center justify-center gap-2
-          ">
-            <Plus size={14} />
-            NEW CHAT
-          </button>
-        ) : (
-          <button
-          onClick={()=> handleCreateNewChat()}
+      {/* Backdrop — tap outside the drawer to close it on mobile */}
+      {isOpen && (
+        <div
+          onClick={toggleStateSideBar}
+          className="hidden max-sm:block fixed inset-0 bg-black/60 z-30"
+        />
+      )}
+
+      <aside
+        className={`fixed left-0 top-0 z-40 bg-surface h-screen transition-all duration-300 border-r border-border flex flex-col
+          ${isOpen ? "w-80" : "w-20"}
+          max-sm:w-72 max-sm:shadow-2xl
+          ${isOpen ? "max-sm:translate-x-0" : "max-sm:-translate-x-full"}
+        `}
+      >
+        <button onClick={toggleStateSideBar} className="absolute -right-6 cursor-pointer top-24 bg-white text-gray-900 rounded-full border border-gray-300 p-1 z-50 shadow-md max-sm:hidden">
+          {isOpen ? <X size={16} /> : <Menu size={16} />}
+        </button>
+
+        <div className="p-4 border-b border-border">
+          {isOpen ? (
+            <button 
+            onClick={()=> handleCreateNewChat()}
             className="
-              w-full bg-red-primary hover:bg-red-primary/60 transition-colors duration-150 rounded-xl p-2 text-white flex items-center justify-center" title="New Chat"
-          >
-            <Plus size={18} />
-          </button>
-        )}
-      </div>
-        <nav className="flex-1 overflow-y-auto scrollbar-hide p-2 flex flex-col gap-1">
-        <h2 className={`${isOpen ? "text-left text-xl text-white p-2" : "hidden"}`}>Recents</h2>
+              w-full bg-red-primary hover:bg-red-primary/60 transition-colors duration-150 rounded-xl py-2 text-white font-semibold text-[12px] tracking-[0.06em]
+              flex items-center justify-center gap-2
+            ">
+              <Plus size={14} />
+              NEW CHAT
+            </button>
+          ) : (
+            <button
+            onClick={()=> handleCreateNewChat()}
+              className="
+                w-full bg-red-primary hover:bg-red-primary/60 transition-colors duration-150 rounded-xl p-2 text-white flex items-center justify-center" title="New Chat"
+            >
+              <Plus size={18} />
+            </button>
+          )}
+        </div>
+          <nav className="flex-1 overflow-y-auto scrollbar-hide p-2 flex flex-col gap-1">
+          <h2 className={`${isOpen ? "text-left text-xl text-white p-2" : "hidden"}`}>Recents</h2>
 
-        {modeGroups.map((group) => {
-          const groupSessions = (sessions ?? []).filter((s) => s.mode === group.mode)
-          if (groupSessions.length === 0) return null
+          {modeGroups.map((group) => {
+            const groupSessions = (sessions ?? []).filter((s) => s.mode === group.mode)
+            if (groupSessions.length === 0) return null
 
-          return (
-            <div key={group.mode} className="flex flex-col gap-1">
-              <span className={`${isOpen ? "text-[10px] uppercase tracking-wide text-text-muted px-2 pt-2" : "hidden"}`}>
-                {group.heading}
-              </span>
-              {groupSessions.map((s) => (
-                <SessionItem
-                  key={`${s.session_id}-${s.mode}`}
-                  label={s.label}
-                  badge={getBadgeFromMode(s.mode)}
-                  isOpen={isOpen}
-                  active={sessionId === s.session_id && mode === s.mode}
-                  onClick={() => handleOpenSession(s.session_id, s.mode)}
-                  onDelete={() => handleDelete(s.session_id, s.mode)}
-                />
-              ))}
-            </div>
-          )
-        })}
-      </nav>
-      <div className="p-4 border-t border-border flex items-center justify-center">
-        {isOpen ? (
-          <span className="font-bold text-[12px] text-text-muted">
-            KingsLanding v1.0.0
-          </span>
-        ) : (
-          <span className="text-text-muted" title="KingsLanding v1.0.0">
-            <Cpu size={18} />
-          </span>
-        )}
-      </div>
+            return (
+              <div key={group.mode} className="flex flex-col gap-1">
+                <span className={`${isOpen ? "text-[10px] uppercase tracking-wide text-text-muted px-2 pt-2" : "hidden"}`}>
+                  {group.heading}
+                </span>
+                {groupSessions.map((s) => (
+                  <SessionItem
+                    key={`${s.session_id}-${s.mode}`}
+                    label={s.label}
+                    badge={getBadgeFromMode(s.mode)}
+                    isOpen={isOpen}
+                    active={sessionId === s.session_id && mode === s.mode}
+                    onClick={() => handleOpenSession(s.session_id, s.mode)}
+                    onDelete={() => handleDelete(s.session_id, s.mode)}
+                  />
+                ))}
+              </div>
+            )
+          })}
+        </nav>
+        <div className="p-4 border-t border-border flex items-center justify-center">
+          {isOpen ? (
+            <span className="font-bold text-[12px] text-text-muted">
+              KingsLanding v1.0.0
+            </span>
+          ) : (
+            <span className="text-text-muted" title="KingsLanding v1.0.0">
+              <Cpu size={18} />
+            </span>
+          )}
+        </div>
 
-    </aside>
+      </aside>
+    </>
   )
 }
 

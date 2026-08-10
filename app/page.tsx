@@ -183,7 +183,7 @@ const handleSend = async () => {
 
   return(
     <>
-     <div className="bg-card min-h-screen flex-1 overflow-y-auto p-6 flex flex-col">
+     <div className="bg-card min-h-screen flex-1 overflow-y-auto p-3 flex flex-col">
 
       <input
         ref={fileInputRef}
