@@ -1,4 +1,4 @@
-# ai-agent-client (KingsLanding AI)
+# KingsLanding AI
 
 A local, browser-based AI agent client built with Next.js that connects to a backend AI/agent service in Fast API. The app (KingsLanding) supports multiple modes (general, coding, research), session-based chat history, and file upload so the agent can read and answer questions about uploaded documents.
 
