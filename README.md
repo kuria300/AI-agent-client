@@ -1,36 +1,128 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ai-agent-client (KingsLanding AI)
 
-## Getting Started
+A local, browser-based AI agent client built with Next.js that connects to a backend AI/agent service in Fast API. The app (KingsLanding) supports multiple modes (general, coding, research), session-based chat history, and file upload so the agent can read and answer questions about uploaded documents.
 
-First, run the development server:
+This README describes how to run and configure the project, where key pieces live, and how to connect it to a compatible backend API.
+
+Contributors
+- Eugene Kuria Maina
+
+Key features
+- Chat UI with history and multi-session support
+- Three AI modes: general, coding, research
+- File upload to provide context to the agent
+- Lightweight Next.js + React frontend (client-heavy components)
+- Uses Sonner for toasts and Lucide for icons
+
+Tech stack
+- Next.js 16 (app router)
+- React 19
+- TypeScript
+- Tailwind CSS
+- Axios for HTTP requests
+- sonner (toasts), lucide-react (icons), uuid
+- Yarn berry
+
+Repository layout
+- app/ - Next.js app directory (layout.tsx, page.tsx, globals.css)
+- components/ - UI components (layout, sidebar, navbar, etc.)
+- context/ - React context for application layout and session state (Applayout)
+- services/ - API client utilities (services/AIagent.ts)
+- public/ - static files and manifest.json
+- AGENTS.md, CLAUDE.md - repo guidance and notes
+
+Getting started
+
+Requirements
+- Node.js (recommended LTS >= 18)
+- A running backend AI/agent server (defaults in code point to http://localhost:8000)
+- A local running LLM no cloud costs or API cots e.g: Ollama, Qwen
+
+Install dependencies
+
+Using yarn (recommended if you use the included yarn.lock):
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+yarn install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Or with npm:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Development server
 
-## Learn More
+Start the Next.js development server:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+# with yarn
+yarn dev
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# or with npm
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open http://localhost:3000 in your browser.
 
-## Deploy on Vercel
+Build and run production
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+# build
+yarn/npm run build
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# start
+yarn/npm start
+```
+
+Configuration and environment
+
+- .env.local is used for client-accessible environment variables. Example in this repo:
+
+  NEXT_PUBLIC_KINGSLANDING_API_KEY=""
+
+- The frontend expects a backend API to be available. By default the frontend service client (services/AIagent.ts) is configured with:
+  - BASE = http://localhost:8000
+  - API_KEY = "kingslandingkey"
+
+  Adjust these values as appropriate for your deployment:
+  - Either update services/AIagent.ts to point to your backend base URL and API key, or expose a server-side route that proxies requests with the required key.
+
+Important files
+- services/AIagent.ts — client wrappers for the agent backend (fetchAIResponse, getAIHistory, getSessions, uploadFile, startNewChat). Update BASE & API_KEY here if needed.
+- app/page.tsx — main chat UI and client-side logic (message rendering, file staging/upload, send flow).
+- context/Applayout.tsx — provides mode and sessionId to the app via React context.
+- components/layout — Navbar, Sidebar, AppShell and layout wrapper which compose the application UI.
+- public/manifest.json — PWA manifest metadata for the app.
+
+How it works (overview)
+- The UI maintains a session id and mode (general/coding/research). The Sidebar lists recent sessions (from backend/ redis summary) and allows creating a new session (UUID generated client-side).
+- When sending a message, if a file is staged the client first uploads the file to the backend (POST /files/upload) then sends the user's question to the chat endpoint (POST /api/agent/chat) with session_id and mode.
+- Chat history is loaded from GET /api/agent/chat-history?session_id=...&mode=...
+- Clearing a chat calls DELETE /api/agent/history?session_id=...&mode=...
+
+Backend API expectations
+- The frontend assumes the following endpoints exist on the backend (adjust services/AIagent.ts if your backend differs):
+  - POST /api/agent/chat — accepts { question, mode } and returns { message }
+  - GET /api/agent/chat-history — returns an array of messages for the session
+  - DELETE /api/agent/history — clears history for a session
+  - GET /api/agent/summary — returns session summaries
+  - POST /files/upload — accepts multipart/form-data (file) and associates it with a session
+- Requests include an API key header x-api-key by default (configured in services/AIagent.ts). Ensure the backend validates/accepts the header or modify the client to match your auth approach.
+
+Tips
+- To change the backend target, edit services/AIagent.ts and update BASE to your backend URL.
+- To change the API key header value used by the client, update API_KEY in services/AIagent.ts or use server-side proxying so keys are not exposed in client bundles.
+- The client contains a default limit for input length (4000 chars) to avoid very large payloads.
+
+Contributing
+- Contributions are welcome. Open issues or submit pull requests.
+
+License
+- See the LICENSE file in this repository.
+
+Contact / Author
+- Eugene Kuria Maina
+
+
