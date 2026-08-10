@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+
+@theme {
+  --color-bg: #0A0A0A;
+  --color-surface: #111111;
+  --color-card: #1A1A1A;
+  --color-border: #2A2A2A;
+  --color-red-primary: #CC0000;
+  --color-red-dim: #7A0000;
+  --color-red-glow: rgba(204, 0, 0, 0.15);
+  --color-text-primary: #F0F0F0;
+  --color-text-muted: #666666;
+  --color-green-status: #22C55E;
+  --color-red-darker:#AA0000
+
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'Courier New', Courier, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+    .mode-btn {
+        @apply bg-transparent text-text-muted rounded-lg px-3 py-2 font-sans text-xs font-semibold tracking-[0.06em] hover:text-text-primary transition-colors duration-150
+    }
 }
