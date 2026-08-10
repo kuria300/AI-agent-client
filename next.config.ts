@@ -10,7 +10,7 @@ const pwaConfig = withPWA({
 
 const nextConfig: NextConfig = {
   /* config options here */
-  allowedDevOrigins: ['192.168.0.104'],
+  allowedDevOrigins: ['192.168.0.120'],
   devIndicators: false,
 
 
