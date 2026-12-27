@@ -13,12 +13,13 @@ export default function AppShell({
   const { isOpen } = useLayout()
  
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-dvh bg-bg">
       <Navbar />
       <Sidebar />
+      {/* offsets use the same --spacing-sidebar* / --spacing-navbar tokens as Sidebar and Navbar */}
       <main
-        className={`pt-20 transition-all duration-300 ${
-          isOpen ? "ml-72" : "ml-20"
+        className={`flex min-h-dvh flex-col pt-navbar transition-[margin] duration-300 ${
+          isOpen ? "ml-sidebar" : "ml-sidebar-collapsed"
         } max-sm:ml-0`}
       >
         {children}

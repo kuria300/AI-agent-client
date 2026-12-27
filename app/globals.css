@@ -2,25 +2,114 @@
 
 
 @theme {
+  /* Surfaces, darkest to lightest: canvas -> chrome -> raised */
   --color-bg: #0A0A0A;
   --color-surface: #111111;
   --color-card: #1A1A1A;
   --color-border: #2A2A2A;
+  --color-border-strong: #3A3A3A;
+
+  /* Brand red. red-primary is for fills (white text on it is 5.9:1).
+     red-text is the readable variant for red text, icons and focus rings
+     on dark surfaces (5.3:1+ on every surface, #CC0000 is only ~3:1). */
   --color-red-primary: #CC0000;
+  --color-red-darker: #AA0000;
   --color-red-dim: #7A0000;
   --color-red-glow: rgba(204, 0, 0, 0.15);
-  --color-text-primary: #F0F0F0;
-  --color-text-muted: #666666;
-  --color-green-status: #22C55E;
-  --color-red-darker:#AA0000
+  --color-red-text: #FF5C5C;
 
-  --font-sans: 'Inter', sans-serif;
-  --font-mono: 'Courier New', Courier, monospace;
+  --color-text-primary: #F0F0F0;
+  /* #666 was 2.5-3.4:1 on our surfaces; #949494 is 4.7:1+ on all of them */
+  --color-text-muted: #949494;
+  --color-green-status: #22C55E;
+  --color-research: #FB923C;
+
+  /* Layout: one source of truth for the shell, so sidebar width,
+     main offset and navbar offset can never drift apart again */
+  --spacing-sidebar: 18rem;
+  --spacing-sidebar-collapsed: 5rem;
+  --spacing-navbar: 3.75rem;
+
+  /* Type scale addition below text-xs, for meta labels and badges */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  --shadow-overlay: 0 12px 32px -8px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.02);
+
+  --animate-pop-in: pop-in 140ms ease-out;
+  --animate-typing: typing 1.2s ease-in-out infinite;
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes typing {
+    0%, 60%, 100% {
+      opacity: 0.35;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+  }
 }
 
+/* next/font sets these variables on <html>, so map them inline
+   (resolved where used) rather than at :root */
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-bg font-sans text-text-primary;
+  }
+
+  ::selection {
+    @apply bg-red-dim text-white;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Shared keyboard focus indicator for every interactive element */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-red-text);
+    outline-offset: 2px;
+  }
+}
+
+/* Thin, dark scrollbar for the sidebar list (replaces the undefined scrollbar-hide) */
+@utility scrollbar-subtle {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
 
 @layer components {
     .mode-btn {
-        @apply bg-transparent text-text-muted rounded-lg px-3 py-2 font-sans text-xs font-semibold tracking-[0.06em] hover:text-text-primary transition-colors duration-150
+        @apply focus-ring cursor-pointer rounded-lg bg-transparent px-3 py-1.5 font-sans text-xs font-semibold tracking-wide text-text-muted transition-colors duration-150 hover:bg-card hover:text-text-primary aria-pressed:bg-red-primary aria-pressed:text-white aria-pressed:hover:bg-red-darker;
     }
 }
