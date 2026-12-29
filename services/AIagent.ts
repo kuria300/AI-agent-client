@@ -1,32 +1,56 @@
 import axios, { AxiosError } from "axios";
 
-const BASE = 'http://localhost:8000';
-// Standard API key credential value as required by your app security configuration
-const API_KEY = "kingslandingkey";
+const BASE = '/api/kingslanding';
 
 export type Mode = "general" | "coding" | "research";
 export type ChatMessage = { role: "user" | "ai"; 
                           text: string 
                         };
 export type SessionSummary = { session_id: string; mode: Mode; label: string };
+export type CommandDecision = "approve" | "deny";
+export type PendingCommand = { id: string; command: string };
+export type CommandResult = {
+  command: string | null;
+  exit_code: number | null;
+  output: string;
+  rejected: boolean;
+  timed_out: boolean;
+  truncated: boolean;
+};
+export type ChatResponse = {
+  message: string;
+  pending_command: PendingCommand | null;
+  command_result: CommandResult | null;
+};
 
-// Shared baseline request config containing required global verification authorization headers
 const getRequestConfig = (params?: Record<string, string | number | boolean>) => ({
   params,
-  headers: {
-    "x-api-key": API_KEY, 
-  }
+  headers: {},
 });
 
 
-export const fetchAIResponse = async (prompt: string, mode: Mode, sessionId: string = "kingslanding_local"): Promise<string> => {
+export const fetchAIResponse = async (prompt: string, mode: Mode, sessionId: string = "kingslanding_local"): Promise<ChatResponse> => {
   try {
     const config = getRequestConfig({ session_id: sessionId });
-    const response = await axios.post(`${BASE}/api/agent/chat`, { "question":prompt, mode }, config);
-    return response.data.message
+    const response = await axios.post<ChatResponse>(`${BASE}/api/agent/chat`, { "question":prompt, mode }, config);
+    return response.data
   } catch (err: unknown) {
     if (err instanceof AxiosError) {
       console.error("fetchAIResponse error:", err.response?.data?.error);
+    }
+    throw err;
+  }
+};
+
+
+export const approveCommand = async (commandId: string, decision: CommandDecision, mode: Mode, sessionId: string): Promise<ChatResponse> => {
+  try {
+    const config = getRequestConfig({ session_id: sessionId });
+    const response = await axios.post<ChatResponse>(`${BASE}/api/agent/chat/approve`, { id: commandId, decision, mode }, config);
+    return response.data
+  } catch (err: unknown) {
+    if (err instanceof AxiosError) {
+      throw new Error(err.response?.data?.detail || err.message)
     }
     throw err;
   }

@@ -80,11 +80,11 @@ Configuration and environment
 
 - .env.local is used for client-accessible environment variables. Example in this repo:
 
-  NEXT_PUBLIC_KINGSLANDING_API_KEY=""
+  KINGSLANDING_API_KEY=""
 
 - The frontend expects a backend API to be available. By default the frontend service client (services/AIagent.ts) is configured with:
-  - BASE = http://localhost:8000
-  - API_KEY = "kingslandingkey"
+  - BASE = /api/kingslanding (a Next.js route handler in app/api/kingslanding/[...path]/route.ts that forwards to the backend)
+  - The route handler adds the API key on the server from KINGSLANDING_API_KEY in .env.local (must match the backend API_KEY), so the key never reaches the browser. KINGSLANDING_API_URL sets the backend URL (default http://localhost:8000).
 
   Adjust these values as appropriate for your deployment:
   - Either update services/AIagent.ts to point to your backend base URL and API key, or expose a server-side route that proxies requests with the required key.
@@ -109,7 +109,7 @@ Backend API expectations
   - DELETE /api/agent/history — clears history for a session
   - GET /api/agent/summary — returns session summaries
   - POST /files/upload — accepts multipart/form-data (file) and associates it with a session
-- Requests include an API key header x-api-key by default (configured in services/AIagent.ts). Ensure the backend validates/accepts the header or modify the client to match your auth approach.
+- The x-api-key header is added on the server by the route handler (services/kingslandingProxy.server.ts); the browser never sees the key. Only the backend routes listed in that class are forwarded.
 
 Tips
 - To change the backend target, edit services/AIagent.ts and update BASE to your backend URL.
