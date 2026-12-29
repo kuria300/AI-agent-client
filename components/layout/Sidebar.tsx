@@ -148,7 +148,7 @@ const SessionItem = ({label, badge,active = false,isOpen,onClick, onDelete}: Ses
 }
 
 const Sidebar = () => {
-  const { isOpen, toggleStateSideBar, mode, setMode, sessionId, setSessionId } = useLayout()
+  const { isOpen, toggleStateSideBar, mode, setMode, sessionId, setSessionId, sessionsVersion } = useLayout()
 
   const [sessions, setSession] = useState<SessionSummary[]>([])
 
@@ -170,7 +170,7 @@ const Sidebar = () => {
    }
     getSummary()
 
-  }, [])
+  }, [sessionsVersion])
 
   const getBadgeFromMode = (currentMode: Mode): BadgeType => {
     if (currentMode === "coding") return "CODE"

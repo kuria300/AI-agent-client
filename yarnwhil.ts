@@ -6,6 +6,10 @@ where we set nodeLinker: pnp
 
 So .yarn/cache in your project is not fetched FROM global cache — it's a copy used for committing to git or offline use. Many projects skip it entirely!
 
+npmMinimalAgeGate: 0 - do not wait.Let me install any package immediately, even if it was published one minute ago.
+enableScripts: true - allow running background tasks like installing c++ native files
+approvedGitRepositories: - Trust and allow dependencies cloned from any Git repository on the internet."
+  - "**"
 
 ai-agent-client/
   .yarn/
@@ -58,7 +62,7 @@ It's like VSCode was a new kid at school who didn't know where anything was. The
 
 "Don't look in node_modules! Look in the zip files over THERE!"
 
-Then you picked "Use Workspace Version"
+Then you picked "Use Workspa_ce Version"
 
 VSCode has its OWN built-in TypeScript it uses to check your code. But YOUR project has a different TypeScript inside the PnP zips.
 

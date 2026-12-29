@@ -1,18 +1,31 @@
 'use client'
 
-import { fetchAIResponse, getAIHistory, uploadFile } from "@/services/AIagent"
+import { approveCommand, fetchAIResponse, getAIHistory, uploadFile } from "@/services/AIagent"
+import type { ChatResponse, CommandDecision, CommandResult, PendingCommand } from "@/services/AIagent"
 import { CircleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLayout } from "@/context/Applayout";
 import { AxiosError } from "axios";
 import CodeBlock from "@/components/chat/CodeBlock";
 import Composer from "@/components/chat/Composer";
+import CommandApproval from "@/components/chat/CommandApproval";
+import TerminalOutput from "@/components/chat/TerminalOutput";
 
 interface Message {
   role: "user" | "ai",
   text: string,
   isError?: boolean
+  pendingCommand?: PendingCommand
+  commandDecision?: CommandDecision
+  commandResult?: CommandResult
 }
+
+const messageFromResponse = (response: ChatResponse): Message => ({
+  role: "ai",
+  text: response.message,
+  pendingCommand: response.pending_command ?? undefined,
+  commandResult: response.command_result ?? undefined,
+})
 
 // splits AI text on ```lang\ncode\n``` blocks and renders code in an
 // editor-styled block with a copy button, plain text everywhere else
@@ -72,7 +85,7 @@ const textareaRef = useRef<HTMLTextAreaElement>(null)
 const scrollRef = useRef<HTMLDivElement>(null);
 const fileInputRef = useRef<HTMLInputElement>(null);
  const [selectedFile, setSelectedFile] = useState<File | null>(null)
-const { mode, sessionId }= useLayout()
+const { mode, sessionId, refreshSessions }= useLayout()
 
   // Automatically grow or shrink the text box based on row length
   useEffect(() => {
@@ -108,7 +121,7 @@ const { mode, sessionId }= useLayout()
 // the question so the agent can read/answer using what was just uploaded
 const handleSend = async () => {
   const trimmed = input.trim()
-  if ((!trimmed && !selectedFile) || loading || uploading) return
+  if ((!trimmed && !selectedFile) || loading || uploading || !sessionId) return
 
   const fileToSend = selectedFile
 
@@ -133,8 +146,9 @@ const handleSend = async () => {
 
     setLoading(true)
     const questionText = trimmed || `Summarize what this document: (${fileToSend?.name}) talk about?`
-    const responseText = await fetchAIResponse(questionText, mode, sessionId)
-    setMessages((prev) => [...prev, { role: "ai", text: responseText }])
+    const response = await fetchAIResponse(questionText, mode, sessionId)
+    setMessages((prev) => [...prev, messageFromResponse(response)])
+    refreshSessions()
   } catch (err:unknown) {
 
     let errorText = "Something went wrong. Please try again."
@@ -149,6 +163,26 @@ const handleSend = async () => {
     setLoading(false)
   }
 }
+
+  // the agent paused on a sandbox command: record the choice on that message,
+  // send it to the backend, then show the agent's reply and any terminal output
+  const handleCommandDecision = async (messageIndex: number, commandId: string, decision: CommandDecision) => {
+    if (loading) return
+
+    setMessages((prev) => prev.map((m, i) => (i === messageIndex ? { ...m, commandDecision: decision } : m)))
+    setLoading(true)
+
+    try {
+      const response = await approveCommand(commandId, decision, mode, sessionId)
+      setMessages((prev) => [...prev, messageFromResponse(response)])
+      refreshSessions()
+    } catch (err: unknown) {
+      const errorText = err instanceof Error && err.message ? err.message : "Something went wrong. Please try again."
+      setMessages((prev) => [...prev, { role: "ai", text: errorText, isError: true }])
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -247,6 +281,15 @@ const handleSend = async () => {
                     <div className="min-w-0">
                       <span className="sr-only">KingsLanding said: </span>
                       {renderMessageContent(m.text)}
+                      {m.commandResult && <TerminalOutput result={m.commandResult} />}
+                      {m.pendingCommand && (
+                        <CommandApproval
+                          command={m.pendingCommand.command}
+                          decision={m.commandDecision}
+                          disabled={busy}
+                          onDecide={(decision) => handleCommandDecision(i, m.pendingCommand!.id, decision)}
+                        />
+                      )}
                     </div>
                   </div>
                 </div>
